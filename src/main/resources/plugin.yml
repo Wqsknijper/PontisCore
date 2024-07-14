@@ -2,7 +2,7 @@ name: PontisCore
 main: net.pontiscraft.Core.PontisCore
 version: ${project.version}
 author: Wqsknijper
-website: discord.pontiscraft.net
+website: discord.pontis.gg
 api-version: 1.20
 depend: [Citizens, LuckPerms]
 commands:
