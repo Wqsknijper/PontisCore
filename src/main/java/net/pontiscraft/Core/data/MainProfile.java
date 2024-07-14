@@ -45,9 +45,7 @@ public class MainProfile implements DataProfile {
     public Document toDocument() {
         Document doc = new Document();
 
-        Bukkit.broadcast(Component.text("Adding document if true: " + hasGameProfile));
         if (hasGameProfile) {
-            Bukkit.broadcast(Component.text("Adding document with name of " + this.gameProfile.getName()));
             gameProfiles.put(this.gameProfile.getName(), this.gameProfile.toDocument());
         }
 
