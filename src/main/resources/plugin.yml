@@ -1,0 +1,13 @@
+name: PontisCore
+main: net.pontiscraft.Core.PontisCore
+version: ${project.version}
+author: Wqsknijper
+website: discord.pontiscraft.net
+api-version: 1.20
+depend: [Citizens, LuckPerms]
+commands:
+  kill:
+    description: Teleport yourself to the lobby without getting a death.
+    permission-message: &cYou may not use this command right now.
+    usage: /kill
+    aliases: [die, spawn]

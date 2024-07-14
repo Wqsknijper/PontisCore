@@ -1,0 +1,73 @@
+package net.pontiscraft.Core.data;
+
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.luckperms.api.model.user.User;
+import net.pontiscraft.Core.PontisAPI;
+import net.pontiscraft.Core.ranks.TablistManager;
+import net.pontiscraft.Core.utils.ColorManager;
+
+public class PlayerProfile {
+
+    @Getter private final User luckpermsUser;
+    @Getter private final TablistManager tablistManager;
+
+    @Setter @Getter private TextColor displayNameColor = ColorManager.GRAY;
+    @Setter @Getter private NamedTextColor displayNameRankColor = NamedTextColor.GRAY;
+
+    @Setter private String prefix = "";
+    @Getter @Accessors(fluent = true) private Boolean hasPrefix = false;
+    @Setter private String suffix = "";
+
+    private final MainProfile parent;
+
+    public PlayerProfile(MainProfile p) {
+        PontisAPI api = PontisAPI.getPontisAPI();
+
+        this.parent = p;
+
+        this.luckpermsUser = api.getSpigotCore().getLuckPermsAPI().getUserManager().getUser(parent.getPlayer().getUniqueId());
+
+        if (this.luckpermsUser != null) {
+            String tempPrefix = this.luckpermsUser.getCachedData().getMetaData().getPrefix();
+            if (tempPrefix != null) {
+                this.hasPrefix = true;
+                this.prefix = tempPrefix;
+            }
+
+            String tempSuffix = this.luckpermsUser.getCachedData().getMetaData().getSuffix();
+            if (tempSuffix != null) {
+                this.suffix = tempSuffix;
+
+                TextColor color = TextColor.fromHexString(suffix);
+                if (color != null) {
+                    this.displayNameRankColor = NamedTextColor.nearestTo(color);
+                }
+
+            }
+        }
+
+        this.tablistManager = new TablistManager(parent.getPlayer(), api.getSpigotCore(), this);
+    }
+
+    public Component getDisplayNameComponent() {
+        return Component.text(parent.getPlayer().getName()).color(this.displayNameColor);
+    }
+
+    public String getDisplayNameString() {
+        return "§" + displayNameColor.asHexString() + parent.getPlayer().getName();
+    }
+
+    public String getStringPrefix() {
+        return prefix;
+    }
+
+    public Component getComponentPrefix() {
+        return LegacyComponentSerializer.legacySection().deserialize(prefix);
+    }
+}
