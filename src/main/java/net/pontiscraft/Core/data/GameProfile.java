@@ -35,8 +35,6 @@ public abstract class GameProfile implements DataProfile {
         this.parent = parent;
         this.parent.setHasGameProfile(true);
 
-        Bukkit.broadcast(Component.text("Game profile is now active."));
-
         this.inGame = false;
 
         this.name = PontisAPI.getPontisAPI().getGameManager().getGameName();
