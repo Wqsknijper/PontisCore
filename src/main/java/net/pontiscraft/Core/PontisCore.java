@@ -7,6 +7,7 @@ import lombok.SneakyThrows;
 import net.citizensnpcs.api.CitizensAPI;
 import net.citizensnpcs.api.CitizensPlugin;
 import net.luckperms.api.LuckPerms;
+import net.pontiscraft.Core.commands.ForcestopCommand;
 import net.pontiscraft.Core.commands.KillCommand;
 import net.pontiscraft.Core.configuration.ConfigLoader;
 import net.pontiscraft.Core.listeners.*;
@@ -52,6 +53,7 @@ public class PontisCore extends JavaPlugin {
 
     private void registerCommands() {
         getServer().getPluginCommand("kill").setExecutor(new KillCommand(this));
+        getServer().getPluginCommand("forcestop").setExecutor(new ForcestopCommand(this));
     }
 
     private void registerListeners() {

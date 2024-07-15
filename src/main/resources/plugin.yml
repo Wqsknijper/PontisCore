@@ -11,3 +11,9 @@ commands:
     permission-message: &cYou may not use this command right now.
     usage: /kill
     aliases: [die, spawn]
+  forcestop:
+    description: Stop the server.
+    permission-message: &cYou do not have permission to use this command.
+    permission: rank.admin
+    usage: /forcestop
+    aliases: /stop

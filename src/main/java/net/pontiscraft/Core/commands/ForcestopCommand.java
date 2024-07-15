@@ -1,0 +1,40 @@
+package net.pontiscraft.Core.commands;
+
+import net.kyori.adventure.text.Component;
+import net.pontiscraft.Core.PontisCore;
+import net.pontiscraft.Core.utils.ColorManager;
+import org.bukkit.Bukkit;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
+
+public class ForcestopCommand implements CommandExecutor {
+
+    private final PontisCore core;
+    public ForcestopCommand(PontisCore core) {
+        this.core = core;
+    }
+
+    @Override
+    public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {
+        if (!commandSender.hasPermission("rank.owner")) return false;
+
+        core.getServer().setWhitelist(true);
+
+        core.getServer().broadcast(Component.text("\n\nRestarting the server.\nRestart procedure started. Nobody in, everybody out! kicking all players!\n\n").color(ColorManager.ORANGE));
+
+        for (Player onlinePlayer : this.core.getServer().getOnlinePlayers()) {
+            if (onlinePlayer == commandSender) continue;
+            commandSender.sendMessage(Component.text("Kicking " + onlinePlayer.getName()).color(ColorManager.GREEN));
+            onlinePlayer.kick(Component.text("We are restarting this server! It'll probably be back soon, don't worry :)").color(ColorManager.NOT_ALLOWED));
+        }
+
+        if (commandSender instanceof Player) ((Player) commandSender).kick(Component.text("All players were kicked, you were kicked as last. You should feel special.\n\nAtleast you're special to me.\n\nSee you back soon!").color(ColorManager.SECONDARY_PONTIS));
+
+        core.getServer().shutdown();
+
+        return true;
+    }
+}
