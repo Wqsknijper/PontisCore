@@ -31,7 +31,7 @@ public class PlayerConnectionListener implements Listener {
                 if (api.getServerManager().getServerSettings().teleportToLobbyOnJoinSetting())
                     api.getServerManager().teleportToLobby(event.getPlayer());
             }
-        }.runTaskLater(pontisCore, 5);
+        }.runTaskLater(pontisCore, 3);
     }
 
     @EventHandler(priority = EventPriority.LOW)

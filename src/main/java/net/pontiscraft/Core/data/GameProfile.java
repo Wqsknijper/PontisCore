@@ -170,12 +170,12 @@ public abstract class GameProfile implements DataProfile {
         this.highestKillstreak = document.getInteger("killstreak_highest");
 
         int index = 0;
-        Document lobby_items = (Document) document.get("lobby_items");
+        Document lobby_items = (Document) document.getOrDefault("lobby_items", new Document());
         LobbyItem[] defaultLobbyItems = PontisAPI.getPontisAPI().getGameManager().getDefaultLobbyItems();
         this.playerLobbyItems = new LobbyItem[defaultLobbyItems.length];
-        for (LobbyItem item : PontisAPI.getPontisAPI().getGameManager().getDefaultLobbyItems()) {
+        for (LobbyItem item : defaultLobbyItems) {
             if (item != null) {
-                if (lobby_items.containsValue(item.id()) && lobby_items.get(item.id()) instanceof Integer)
+                if (lobby_items.containsKey(item.id()) && lobby_items.get(item.id()) instanceof Integer)
                     this.playerLobbyItems[lobby_items.getInteger(item.id())] = item;
                 else {
                     this.playerLobbyItems = defaultLobbyItems.clone();
