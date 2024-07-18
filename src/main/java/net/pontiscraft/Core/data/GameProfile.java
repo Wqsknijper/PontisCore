@@ -3,8 +3,10 @@ package net.pontiscraft.Core.data;
 import lombok.Getter;
 import lombok.Setter;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.pontiscraft.Core.PontisAPI;
 import net.pontiscraft.Core.server.LobbyItem;
+import net.pontiscraft.Core.utils.ColorManager;
 import org.bson.Document;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -27,7 +29,7 @@ public abstract class GameProfile implements DataProfile {
     @Getter private Player lastCombat;
     @Getter private long lastCombatTime;
 
-    @Getter @Setter private LobbyItem[] playerLobbyItems;
+    @Getter @Setter private LobbyItem[] playerLobbyItems = PontisAPI.getPontisAPI().getGameManager().getDefaultLobbyItems().clone();
 
     @Getter private final MainProfile parent;
 
@@ -54,12 +56,13 @@ public abstract class GameProfile implements DataProfile {
     }
 
     public void addKill() {
-        this.addKills(1);
         this.addKillstreak(1);
+        this.addKills(1);
     }
 
     public void addKills(int kills) {
         this.kills += kills;
+        this.parent.getEconomyProfile().addCoins(this.currentKillstreak / 5 + 1);
         this.updateKills();
     }
 
@@ -69,6 +72,7 @@ public abstract class GameProfile implements DataProfile {
 
     public void addDeaths(int deaths) {
         this.deaths += deaths;
+        this.addKillstreak(this.currentKillstreak * -1);
         this.updateDeaths();
     }
 
@@ -77,10 +81,13 @@ public abstract class GameProfile implements DataProfile {
     }
 
     public void addKillstreak(int killstreak) {
+        this.currentKillstreak += killstreak;
         if (currentKillstreak > highestKillstreak)
             this.addHighestKillstreak((int) (currentKillstreak - highestKillstreak));
 
-        this.currentKillstreak += killstreak;
+        if (this.currentKillstreak % 5 == 0 && this.currentKillstreak != 0)
+            Bukkit.broadcast(Component.newline().append(Component.text(parent.getPlayer().getName()).color(this.parent.getPlayerProfile().getDisplayNameRankColor()).append(Component.text(" is on a killstreak of ").color(ColorManager.GRAY).append(Component.text(this.currentKillstreak).color(ColorManager.GREEN).decorate(TextDecoration.BOLD)))).append(Component.newline()));
+
         this.updateKillstreak();
     }
 
@@ -163,16 +170,19 @@ public abstract class GameProfile implements DataProfile {
 
     @Override
     public void fromDocument(Document document) {
+        Bukkit.broadcast(Component.text("Loading gameProfile from Document"));
+
         this.kills = document.getInteger("kills");
         this.deaths = document.getInteger("deaths");
 
         this.currentKillstreak = document.getInteger("killstreak_current");
         this.highestKillstreak = document.getInteger("killstreak_highest");
 
-        int index = 0;
         Document lobby_items = (Document) document.getOrDefault("lobby_items", new Document());
-        LobbyItem[] defaultLobbyItems = PontisAPI.getPontisAPI().getGameManager().getDefaultLobbyItems();
+        LobbyItem[] defaultLobbyItems = this.playerLobbyItems.clone();
         this.playerLobbyItems = new LobbyItem[defaultLobbyItems.length];
+
+        int index = 0;
         for (LobbyItem item : defaultLobbyItems) {
             if (item != null) {
                 if (lobby_items.containsKey(item.id()) && lobby_items.get(item.id()) instanceof Integer)
@@ -194,8 +204,6 @@ public abstract class GameProfile implements DataProfile {
         this.deaths = 0;
         this.currentKillstreak = 0;
         this.highestKillstreak = 0;
-
-        this.playerLobbyItems = PontisAPI.getPontisAPI().getGameManager().getDefaultLobbyItems().clone();
 
         this.updateStats();
     }

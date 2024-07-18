@@ -4,15 +4,14 @@ import com.viaversion.viaversion.api.Via;
 import com.viaversion.viaversion.api.ViaAPI;
 import lombok.Getter;
 import lombok.SneakyThrows;
-import net.citizensnpcs.api.CitizensAPI;
-import net.citizensnpcs.api.CitizensPlugin;
+import net.kyori.adventure.text.Component;
 import net.luckperms.api.LuckPerms;
 import net.pontiscraft.Core.commands.ForcestopCommand;
 import net.pontiscraft.Core.commands.KillCommand;
 import net.pontiscraft.Core.configuration.ConfigLoader;
 import net.pontiscraft.Core.listeners.*;
 import net.pontiscraft.Core.ranks.ChatListener;
-import net.pontiscraft.Core.ranks.TablistManager;
+import net.pontiscraft.Core.utils.ColorManager;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
@@ -49,6 +48,17 @@ public class PontisCore extends JavaPlugin {
 
         registerListeners();
         registerCommands();
+    }
+
+    @Override
+    public void onDisable() {
+        getServer().getOnlinePlayers().forEach(player -> {
+            player.kick(Component.text("Our core is being disabled, if this issue persists please report to an administrator.").color(ColorManager.LIGHT_RED));
+        });
+
+        if (getPontisAPI().getDatabaseManager().getMongoClient() != null) {
+            getPontisAPI().getDatabaseManager().getMongoClient().close();
+        }
     }
 
     private void registerCommands() {

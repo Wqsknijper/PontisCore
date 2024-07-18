@@ -5,10 +5,11 @@ import lombok.Setter;
 import net.citizensnpcs.api.CitizensAPI;
 import net.citizensnpcs.api.npc.NPC;
 import net.citizensnpcs.trait.SkinTrait;
+import net.kyori.adventure.text.Component;
 import net.pontiscraft.Core.PontisAPI;
 import net.pontiscraft.Core.data.GameProfile;
-import net.pontiscraft.Core.game.scoreboard.CustomScoreboardManager;
 import net.pontiscraft.Core.database.ProfileManager;
+import net.pontiscraft.Core.game.scoreboard.CustomScoreboardManager;
 import net.pontiscraft.Core.server.LobbyItem;
 import net.pontiscraft.Core.server.ServerManager;
 import net.pontiscraft.Core.server.ServerSettings;
@@ -20,7 +21,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.*;
-import java.util.logging.Level;
 
 public abstract class GameManager extends ServerManager {
 
@@ -120,24 +120,13 @@ public abstract class GameManager extends ServerManager {
     }
 
     public boolean validateSpawnpoint(Location loc) {
-        if (
-            loc.getBlock().getType() == Material.AIR &&
-            loc.clone().add(0, 1, 0).getBlock().getType() == Material.AIR &&
-            loc.clone().subtract(0, 1, 0).getBlock().getType() != Material.AIR &&
-            loc.clone().subtract(0, 1, 0).getBlock().getType() != Material.VOID_AIR
-        ) {
-            Bukkit.getLogger().log(Level.INFO, "Showing location x=" + loc.getX() + " y=" + loc.getY() + " z=" + loc.getZ());
-            Bukkit.getLogger().log(Level.INFO, loc.getBlock().getType().toString() + " should be air.");
-            Bukkit.getLogger().log(Level.INFO, loc.clone().add(0, 1, 0).getBlock().getType().toString() + " should be air.");
-            Bukkit.getLogger().log(Level.INFO, loc.clone().subtract(0, 1, 0).getBlock().getType().toString() + " may not be air.");
-            return true;
-        }
-
-        return false;
+        return loc.getBlock().getType() == Material.AIR &&
+                loc.clone().add(0, 1, 0).getBlock().getType() == Material.AIR &&
+                loc.clone().subtract(0, 1, 0).getBlock().getType() != Material.AIR &&
+                loc.clone().subtract(0, 1, 0).getBlock().getType() != Material.VOID_AIR;
     }
 
     private int getRandomRange(int rangeStart, int rangeEnd) {
-        // Zorg ervoor dat rangeEnd groter is dan rangeStart
         if (rangeEnd <= rangeStart) {
             throw new IllegalArgumentException("rangeEnd must be greater than rangeStart");
         }
@@ -160,6 +149,8 @@ public abstract class GameManager extends ServerManager {
     @Override
     public void teleportToLobby(Player player) {
         super.teleportToLobby(player);
+
+        Bukkit.broadcast(Component.text("Teleporting player to lobby"));
 
         GameProfile profile = getProfileManager().getProfile(player).getGameProfile();
         profile.setInGame(false);

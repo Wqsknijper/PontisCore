@@ -11,7 +11,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.Date;
-import java.util.List;
 import java.util.UUID;
 
 public class MainProfile implements DataProfile {
@@ -86,6 +85,8 @@ public class MainProfile implements DataProfile {
 
     @Override
     public void createProfile(UUID uuid) {
+        Bukkit.broadcast(Component.text("Creating main profile.."));
+
         this.uuid = uuid;
 
         this.names = new Document();

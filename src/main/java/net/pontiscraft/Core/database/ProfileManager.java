@@ -4,6 +4,7 @@ import net.pontiscraft.Core.PontisAPI;
 import net.pontiscraft.Core.data.MainProfile;
 import org.bukkit.entity.Player;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.UUID;
 
@@ -35,6 +36,10 @@ public class ProfileManager {
 
     public void deleteProfile(Player player) {
         this.profileMap.remove(player.getUniqueId());
+    }
+
+    public Collection<MainProfile> getAllProfiles() {
+        return profileMap.values();
     }
 
 }
