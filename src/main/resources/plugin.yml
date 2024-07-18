@@ -17,6 +17,7 @@ commands:
     permission: rank.admin
     usage: /forcestop
     aliases: /stop  coins:
+  coins:
     description: Shows you your amount of coins.
     usage: /coins
     aliases: [/coin, /c]
