@@ -3,11 +3,11 @@ package net.pontiscraft.Core.commands;
 import net.kyori.adventure.text.Component;
 import net.pontiscraft.Core.PontisCore;
 import net.pontiscraft.Core.utils.ColorManager;
-import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.NotNull;
 
 public class ForcestopCommand implements CommandExecutor {
@@ -23,17 +23,24 @@ public class ForcestopCommand implements CommandExecutor {
 
         core.getServer().setWhitelist(true);
 
-        core.getServer().broadcast(Component.text("\n\nRestarting the server.\nRestart procedure started. Nobody in, everybody out! kicking all players!\n\n").color(ColorManager.ORANGE));
+        core.getServer().broadcast(Component.text("\n\nRestarting the server.\nRestart procedure started. Nobody in, everybody out! kicking all players!\n\n").color(ColorManager.SECONDARY_PONTIS));
 
-        for (Player onlinePlayer : this.core.getServer().getOnlinePlayers()) {
-            if (onlinePlayer == commandSender) continue;
-            commandSender.sendMessage(Component.text("Kicking " + onlinePlayer.getName()).color(ColorManager.GREEN));
-            onlinePlayer.kick(Component.text("We are restarting this server! It'll probably be back soon, don't worry :)").color(ColorManager.NOT_ALLOWED));
-        }
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                int index = 0;
+                for (Player onlinePlayer : core.getServer().getOnlinePlayers()) {
+                    if (onlinePlayer == commandSender) continue;
 
-        if (commandSender instanceof Player) ((Player) commandSender).kick(Component.text("All players were kicked, you were kicked as last. You should feel special.\n\nAtleast you're special to me.\n\nSee you back soon!").color(ColorManager.SECONDARY_PONTIS));
+                    commandSender.sendMessage(Component.text("Kicking " + onlinePlayer.getName()).color(ColorManager.GREEN));
+                    onlinePlayer.kick(Component.text("We are restarting this server! It'll probably be back soon, don't worry :)").color(ColorManager.NOT_ALLOWED));
+                }
 
-        core.getServer().shutdown();
+                if (commandSender instanceof Player) ((Player) commandSender).kick(Component.text("All players were kicked, you were kicked as last. You should feel special.\n\nAtleast you're special to me.\n\nSee you back soon!").color(ColorManager.SECONDARY_PONTIS));
+
+                core.getServer().shutdown();
+            }
+        }.runTaskLater(core, 60);
 
         return true;
     }

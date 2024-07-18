@@ -6,8 +6,7 @@ import lombok.Getter;
 import lombok.SneakyThrows;
 import net.kyori.adventure.text.Component;
 import net.luckperms.api.LuckPerms;
-import net.pontiscraft.Core.commands.ForcestopCommand;
-import net.pontiscraft.Core.commands.KillCommand;
+import net.pontiscraft.Core.commands.*;
 import net.pontiscraft.Core.configuration.ConfigLoader;
 import net.pontiscraft.Core.listeners.*;
 import net.pontiscraft.Core.ranks.ChatListener;
@@ -64,6 +63,9 @@ public class PontisCore extends JavaPlugin {
     private void registerCommands() {
         getServer().getPluginCommand("kill").setExecutor(new KillCommand(this));
         getServer().getPluginCommand("forcestop").setExecutor(new ForcestopCommand(this));
+        getServer().getPluginCommand("leaderboard").setExecutor(new LeaderboardCommand(this));
+        getServer().getPluginCommand("coins").setExecutor(new CoinsCommand(this));
+        getServer().getPluginCommand("discord").setExecutor(new DiscordCommand());
     }
 
     private void registerListeners() {
