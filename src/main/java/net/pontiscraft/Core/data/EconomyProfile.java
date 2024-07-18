@@ -36,7 +36,7 @@ public class EconomyProfile implements DataProfile {
 
     public void addCoins(int coins) {
         this.coins += coins;
-        parent.getPlayer().sendMessage(Component.text("+" + coins + " coins.").color(ColorManager.ORANGE));
+        parent.getPlayer().sendMessage(Component.text("+" + coins + " coin" + (coins == 1 ? "." : "s.")).color(ColorManager.ORANGE));
     }
 
     public void takeCoins(int coins) {

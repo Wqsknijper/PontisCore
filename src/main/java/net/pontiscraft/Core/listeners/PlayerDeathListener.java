@@ -1,8 +1,12 @@
 package net.pontiscraft.Core.listeners;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.pontiscraft.Core.PontisAPI;
 import net.pontiscraft.Core.data.GameProfile;
 import net.pontiscraft.Core.events.PlayerDeathEvent;
+import net.pontiscraft.Core.utils.ColorManager;
+import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
@@ -16,6 +20,9 @@ public class PlayerDeathListener implements Listener {
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent e) {
         GameProfile victimProfile = api.getProfileManager().getProfile(e.getVictim()).getGameProfile();
+
+        int victimKillstreak = victimProfile.getCurrentKillstreak();
+
         victimProfile.addDeath();
         victimProfile.setInGame(false);
 
@@ -28,6 +35,21 @@ public class PlayerDeathListener implements Listener {
         e.broadcast();
 
         GameProfile attackerProfile = api.getProfileManager().getProfile(e.getAttacker()).getGameProfile();
+        if (victimKillstreak > 10) {
+            Bukkit.broadcast(
+                    Component.newline().append(
+                    Component.text(e.getAttacker().getName()).color(attackerProfile.getParent().getPlayerProfile().getDisplayNameRankColor())).append(
+                    Component.text(" has ended ").color(ColorManager.GRAY)).append(
+                    Component.text(e.getVictim().getName()).color(victimProfile.getParent().getPlayerProfile().getDisplayNameRankColor())).append(
+                    Component.text("'s killstreak of ").color(ColorManager.GRAY)).append(
+                    Component.text(victimKillstreak).color(ColorManager.GREEN).decorate(TextDecoration.BOLD)).append(
+                    Component.newline())
+            );
+
+            attackerProfile.getParent().getEconomyProfile().addCoins(5);
+            e.getAttacker().sendMessage(Component.text("You got 5 coins for ending a high killstreak.").color(ColorManager.ORANGE));
+        }
+
         attackerProfile.addKill();
     }
 

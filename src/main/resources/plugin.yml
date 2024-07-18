@@ -16,4 +16,7 @@ commands:
     permission-message: &cYou do not have permission to use this command.
     permission: rank.admin
     usage: /forcestop
-    aliases: /stop
+    aliases: /stop  coins:
+    description: Shows you your amount of coins.
+    usage: /coins
+    aliases: [/coin, /c]
