@@ -20,3 +20,7 @@ commands:
     description: Shows you your amount of coins.
     usage: /coins
     aliases: [/coin, /c]
+  discord:
+    description: Get a link to our Discord.
+    usage: /discord
+    aliases: [/dc, /discordserver]
