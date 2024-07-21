@@ -10,7 +10,9 @@ import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.luckperms.api.model.user.User;
 import net.pontiscraft.Core.PontisAPI;
 import net.pontiscraft.Core.ranks.TablistManager;
+import net.pontiscraft.Core.staff.punishments.Punishment;
 import net.pontiscraft.Core.utils.ColorManager;
+import org.bukkit.entity.Player;
 
 public class PlayerProfile {
 
@@ -25,6 +27,9 @@ public class PlayerProfile {
     @Setter private String suffix = "";
 
     @Getter @Setter private Player lastMessaged;
+
+    @Getter @Setter private Punishment punishment;
+    @Getter @Setter private boolean allowedToChat = false;
 
     private final MainProfile parent;
 
@@ -55,6 +60,15 @@ public class PlayerProfile {
         }
 
         this.tablistManager = new TablistManager(parent.getPlayer(), api.getSpigotCore(), this);
+
+        PontisAPI.getPontisAPI().getDatabaseManager().getActivePunishmentDocument(p.getPlayer(), (doc) -> {
+            if (doc == null) {
+                this.allowedToChat = true;
+                return;
+            }
+
+            this.punishment = new Punishment(p.getPlayer()).fromDocument(doc);
+        });
     }
 
     public Component getDisplayNameComponent() {

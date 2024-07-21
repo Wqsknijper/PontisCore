@@ -114,9 +114,27 @@ public class DatabaseManager {
         });
     }
 
+    public void getActivePunishmentDocument(Player player, Consumer<Document> callback) {
+        this.getActivePunishmentDocument(player.getUniqueId(), callback);
     }
 
+    public void getActivePunishmentDocument(UUID player, Consumer<Document> callback) {
+        getDocument(getPunishmentsCollection(), new Document("uuid", player.toString()).append("active", true), callback);
     }
 
+    public void storePunishmentDocument(Punishment punishment, Document punishmentDocument, Consumer<Boolean> callback) {
+        MongoCollection<Document> collection = getPunishmentsCollection();
+
+        Document filter = new Document("_id", punishment.getId());
+
+        updateDocument(collection, punishmentDocument, filter, updateResult -> {
+            long matchedCount = updateResult.getMatchedCount();
+            if (matchedCount > 0) {
+                callback.accept(true); // Profiel bijgewerkt
+            } else {
+                insertDocument(collection, punishmentDocument);
+                callback.accept(true); // Nieuw profiel toegevoegd
+            }
+        });
     }
 }
