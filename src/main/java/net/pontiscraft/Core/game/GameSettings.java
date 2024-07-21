@@ -18,7 +18,7 @@ public class GameSettings extends ServerSettings {
 
     private long blockDecaySetting = 10 * 20;
 
-    private long combatTimer = 20000;
+    private long combatTimer = 400;
 
     private boolean allowHunger = false;
     private boolean allowDrops = false;

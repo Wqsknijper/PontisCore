@@ -5,12 +5,15 @@ import lombok.Setter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.pontiscraft.Core.PontisAPI;
+import net.pontiscraft.Core.PontisCore;
 import net.pontiscraft.Core.server.LobbyItem;
 import net.pontiscraft.Core.utils.ColorManager;
 import org.bson.Document;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.util.UUID;
 
@@ -27,7 +30,7 @@ public abstract class GameProfile implements DataProfile {
 
     @Getter @Setter boolean inGame;
     @Getter private Player lastCombat;
-    @Getter private long lastCombatTime;
+    private BukkitTask combatTask;
 
     @Getter @Setter private LobbyItem[] playerLobbyItems = PontisAPI.getPontisAPI().getGameManager().getDefaultLobbyItems().clone();
 
@@ -44,15 +47,35 @@ public abstract class GameProfile implements DataProfile {
 
     public void updateCombat(Player player) {
         if (player != null) {
+            if (this.lastCombat == null)
+                this.parent.getPlayer().sendMessage(Component.text("You are now in combat").color(ColorManager.LIGHT_RED));
+
             this.lastCombat = player;
-            this.lastCombatTime = System.currentTimeMillis();
+
+            updateCombatRunnable();
         } else {
+            if (this.lastCombat != null)
+                this.parent.getPlayer().sendMessage(Component.text("You are no longer in combat").color(ColorManager.GREEN));
+
             this.lastCombat = null;
         }
     }
 
+    public void updateCombatRunnable() {
+        if (this.combatTask != null)
+            this.combatTask.cancel();
+
+        this.combatTask = new BukkitRunnable() {
+            @Override
+            public void run() {
+                if (parent.getPlayer().isOnline())
+                    updateCombat(null);
+            }
+        }.runTaskLater(PontisAPI.getPontisAPI().getSpigotCore(), PontisAPI.getPontisAPI().getGameManager().getGameSettings().getCombatTimer());
+    }
+
     public boolean isInCombat() {
-        return lastCombat != null && System.currentTimeMillis() - lastCombatTime < PontisAPI.getPontisAPI().getGameManager().getGameSettings().getCombatTimer();
+        return lastCombat != null;
     }
 
     public void addKill() {
@@ -170,8 +193,6 @@ public abstract class GameProfile implements DataProfile {
 
     @Override
     public void fromDocument(Document document) {
-        Bukkit.broadcast(Component.text("Loading gameProfile from Document"));
-
         this.kills = document.getInteger("kills");
         this.deaths = document.getInteger("deaths");
 
