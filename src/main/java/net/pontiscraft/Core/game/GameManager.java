@@ -64,6 +64,7 @@ public abstract class GameManager extends ServerManager {
             mainWorld.setGameRule(GameRule.DO_MOB_SPAWNING, false);
             mainWorld.setGameRule(GameRule.LOG_ADMIN_COMMANDS, true);
             mainWorld.setGameRule(GameRule.DO_WEATHER_CYCLE, false);
+            mainWorld.setGameRule(GameRule.ANNOUNCE_ADVANCEMENTS, false);
         }
 
         if (gameSettings.isHasRandomSpawns())
