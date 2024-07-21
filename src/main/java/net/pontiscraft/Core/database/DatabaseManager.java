@@ -1,8 +1,5 @@
 package net.pontiscraft.Core.database;
 
-import com.mongodb.client.model.Aggregates;
-import com.mongodb.client.model.Projections;
-import com.mongodb.client.model.Sorts;
 import com.mongodb.client.result.InsertOneResult;
 import com.mongodb.client.result.UpdateResult;
 import com.mongodb.reactivestreams.client.MongoClient;
@@ -11,30 +8,29 @@ import com.mongodb.reactivestreams.client.MongoCollection;
 import com.mongodb.reactivestreams.client.MongoDatabase;
 import lombok.Getter;
 import net.pontiscraft.Core.PontisCore;
-import net.pontiscraft.Core.data.MainProfile;
+import net.pontiscraft.Core.staff.punishments.Punishment;
 import org.bson.Document;
-import org.bson.conversions.Bson;
+import org.bson.types.ObjectId;
 import org.bukkit.entity.Player;
-
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
 import java.util.function.Consumer;
 
 public class DatabaseManager {
 
-    @Getter
-    private final MongoClient mongoClient;
-    private final ProfileManager profileManager;
+    @Getter private final MongoClient mongoClient;
 
-    public DatabaseManager(PontisCore main, ProfileManager profileManager) {
-        this.profileManager = profileManager;
-
+    public DatabaseManager(PontisCore main) {
         String connectionString = main.getCoreConfig().getString("connection-string");
         if (connectionString == null) {
             main.getServer().getPluginManager().disablePlugin(main);
             this.mongoClient = null;
-        } else {
-            this.mongoClient = MongoClients.create(connectionString);
+            return;
         }
+
+        this.mongoClient = MongoClients.create(connectionString);
     }
 
     public MongoDatabase getPlayerDatabase() {
@@ -45,117 +41,82 @@ public class DatabaseManager {
         return getPlayerDatabase().getCollection("player_profiles");
     }
 
-    public void getTopFromDatabase(String profilePath, String statistic, int limit, DatabaseSorting sorting, Consumer<List<Document>> callback) {
-        String statPath = profilePath + "." + statistic;
+    public MongoCollection<Document> getPunishmentsCollection() {
+        return getPlayerDatabase().getCollection("player_punishments");
+    }
 
-        List<Bson> pipeline = Arrays.asList(
-                Aggregates.project(Projections.fields(
-                        Projections.include("uuid", "names"),
-                        Projections.computed("stat", "$" + statPath)
-                )),
-                Aggregates.sort(sorting == DatabaseSorting.DESCENDING ? Sorts.descending("stat") : Sorts.ascending("stat")),
-                Aggregates.limit(limit)
-        );
+    public void insertDocument(MongoCollection<Document> collection, Document doc) {
+        DefaultSubscriber<InsertOneResult> insertSubscriber = new DefaultSubscriber<>(1);
+        collection.insertOne(doc).subscribe(insertSubscriber);
+    }
 
-        System.out.println("Executing aggregation pipeline: " + pipeline);
+    public void updateDocument(MongoCollection<Document> collection, Document newDoc, Document filter, Consumer<UpdateResult> callback) {
+        DefaultSubscriber<UpdateResult> updateSubscriber = new DefaultSubscriber<>(1);
+
+        updateSubscriber.executeOnNext(updateResult -> {
+            callback.accept((UpdateResult) updateResult);
+        });
+
+        updateSubscriber.executeOnError(throwable -> {
+            throwable.printStackTrace();
+            callback.accept(null);
+        });
+
+        collection.updateOne(filter, new Document("$set", newDoc)).subscribe(updateSubscriber);
+    }
+
+    public void getDocuments(MongoCollection<Document> collection, Document filter, Consumer<List<Document>> callback, int maxValues) {
+        DefaultSubscriber<Document> sub = new DefaultSubscriber<>(maxValues);
 
         List<Document> documents = new ArrayList<>();
-        DefaultSubscriber<Document> subscriber = new DefaultSubscriber<>(
-                documents::add,
-                throwable -> {
-                    System.err.println("Error during aggregation: " + throwable.getMessage());
-                    throwable.printStackTrace();
-                    callback.accept(Collections.emptyList());
-                },
-                () -> {
-                    System.out.println("Received documents from aggregation: " + documents);
-                    List<Document> topDocuments = new ArrayList<>();
 
-                    for (Document document : documents) {
-                        String uuidString = document.getString("uuid");
-                        UUID uuid = UUID.fromString(uuidString);
+        sub.executeOnNext(doc -> {
+            documents.add((Document) doc);
+        });
 
-                        MainProfile profile = profileManager.getProfile(uuid);
+        sub.executeOnComplete(() -> callback.accept(Collections.unmodifiableList(documents)));
 
-                        if (profile != null && profile.isLoaded()) {
-                            // Speler is online en geladen, gebruik toDocument van MainProfile
-                            Document profileDoc = profile.toDocument();
-                            profileDoc.put("stat", document.get("stat"));
-                            profileDoc.put("recentName", profile.getPlayer().getName());
+        sub.executeOnError(throwable -> {
+            throwable.printStackTrace();
+            callback.accept(Collections.emptyList());
+        });
 
-                            topDocuments.add(profileDoc);
-                        } else {
-                            // Speler is offline, voeg document toe aan de lijst
-                            topDocuments.add(document);
-                        }
-                    }
+        collection.find(filter).limit(maxValues).subscribe(sub);
+    }
 
-                    System.out.println("Top documents: " + topDocuments);
-                    callback.accept(topDocuments);
-                }
-        );
-
-        getProfilesCollection().aggregate(pipeline).subscribe(subscriber);
+    public void getDocument(MongoCollection<Document> collection, Document filter, Consumer<Document> callback) {
+        getDocuments(collection, filter, documents -> {
+            if (documents != null && !documents.isEmpty()) {
+                callback.accept(documents.get(0));
+            } else {
+                callback.accept(null);
+            }
+        }, 1);
     }
 
     public void getPlayerProfileDocument(Player player, Consumer<Document> callback) {
-        System.out.println("Fetching profile document for player: " + player.getName());
         getDocument(getProfilesCollection(), new Document("uuid", player.getUniqueId().toString()), callback);
     }
 
     public void storePlayerProfileDocument(Player player, Document profileDocument, Consumer<Boolean> callback) {
+        MongoCollection<Document> collection = getProfilesCollection();
+
         Document filter = new Document("uuid", player.getUniqueId().toString());
 
-        System.out.println("Storing profile document for player: " + player.getName());
-        updateDocument(getProfilesCollection(), profileDocument, filter, updateResult -> {
-            if (updateResult != null && updateResult.getMatchedCount() > 0) {
-                System.out.println("Profile updated for player: " + player.getName());
+        updateDocument(collection, profileDocument, filter, updateResult -> {
+            long matchedCount = updateResult.getMatchedCount();
+            if (matchedCount > 0) {
                 callback.accept(true); // Profiel bijgewerkt
             } else {
-                insertDocument(getProfilesCollection(), profileDocument, success -> {
-                    System.out.println("Profile inserted for player: " + player.getName());
-                    callback.accept(success);
-                });
+                insertDocument(collection, profileDocument);
+                callback.accept(true); // Nieuw profiel toegevoegd
             }
         });
     }
 
-    private void insertDocument(MongoCollection<Document> collection, Document doc, Consumer<Boolean> callback) {
-        collection.insertOne(doc).subscribe(new DefaultSubscriber<>(
-                result -> callback.accept(true),
-                throwable -> {
-                    throwable.printStackTrace();
-                    callback.accept(false);
-                },
-                null
-        ));
     }
 
-    private void updateDocument(MongoCollection<Document> collection, Document newDoc, Document filter, Consumer<UpdateResult> callback) {
-        collection.updateOne(filter, new Document("$set", newDoc)).subscribe(new DefaultSubscriber<>(
-                callback::accept,
-                throwable -> {
-                    throwable.printStackTrace();
-                    callback.accept(null);
-                },
-                null
-        ));
     }
 
-    private void getDocument(MongoCollection<Document> collection, Document filter, Consumer<Document> callback) {
-        collection.find(filter).first().subscribe(new DefaultSubscriber<>(
-                document -> {
-                    System.out.println("Document received: " + document);
-                    callback.accept(document);
-                },
-                throwable -> {
-                    System.err.println("Error fetching document: " + throwable.getMessage());
-                    throwable.printStackTrace();
-                    callback.accept(null);
-                },
-                () -> {
-                    System.out.println("Finished fetching document");
-                }
-        ));
     }
 }

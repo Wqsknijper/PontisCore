@@ -35,7 +35,7 @@ public class PontisAPI {
         this.cloudPlayerManager = serviceRegistry.firstProvider(PlayerManager.class);
 
         this.profileManager = new ProfileManager(this);
-        this.databaseManager = new DatabaseManager(spigotCore, profileManager);
+        this.databaseManager = new DatabaseManager(spigotCore);
         this.leaderboardManager = new LeaderboardManager(this.databaseManager, profileManager);
     }
 
