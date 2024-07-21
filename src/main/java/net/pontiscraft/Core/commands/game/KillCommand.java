@@ -1,4 +1,4 @@
-package net.pontiscraft.Core.commands;
+package net.pontiscraft.Core.commands.game;
 
 import net.kyori.adventure.text.Component;
 import net.pontiscraft.Core.PontisAPI;

@@ -1,4 +1,4 @@
-package net.pontiscraft.Core.commands;
+package net.pontiscraft.Core.commands.development;
 
 import net.kyori.adventure.text.Component;
 import net.pontiscraft.Core.PontisCore;
@@ -33,10 +33,10 @@ public class ForcestopCommand implements CommandExecutor {
                     if (onlinePlayer == commandSender) continue;
 
                     commandSender.sendMessage(Component.text("Kicking " + onlinePlayer.getName()).color(ColorManager.GREEN));
-                    onlinePlayer.kick(Component.text("We are restarting this server! It'll probably be back soon, don't worry :)").color(ColorManager.NOT_ALLOWED));
+                    core.getPontisAPI().getCloudPlayerManager().playerExecutor(onlinePlayer.getUniqueId()).kick(Component.text("We are restarting this server! It'll probably be back soon, don't worry :)").color(ColorManager.NOT_ALLOWED));
                 }
 
-                if (commandSender instanceof Player) ((Player) commandSender).kick(Component.text("All players were kicked, you were kicked as last. You should feel special.\n\nAtleast you're special to me.\n\nSee you back soon!").color(ColorManager.SECONDARY_PONTIS));
+                if (commandSender instanceof Player player) core.getPontisAPI().getCloudPlayerManager().playerExecutor(player.getUniqueId()).kick(Component.text("All players were kicked, you were kicked as last. You should feel special.\n\nAtleast you're special to me.\n\nSee you back soon!").color(ColorManager.SECONDARY_PONTIS));
 
                 core.getServer().shutdown();
             }

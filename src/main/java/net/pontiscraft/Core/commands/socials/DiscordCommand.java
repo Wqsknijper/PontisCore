@@ -1,4 +1,4 @@
-package net.pontiscraft.Core.commands;
+package net.pontiscraft.Core.commands.socials;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;

@@ -1,4 +1,4 @@
-package net.pontiscraft.Core.commands;
+package net.pontiscraft.Core.commands.development;
 
 import net.kyori.adventure.text.Component;
 import net.pontiscraft.Core.PontisCore;
@@ -27,9 +27,6 @@ public class LeaderboardCommand implements CommandExecutor {
                 commandSender.sendMessage(Component.text("Fetching top " + limit + " players for profile " + strings[0] + " and statistic " + strings[1]).color(ColorManager.ORANGE));
 
                 core.getPontisAPI().getLeaderboardManager().getTopPlayers(strings[0], strings[1], limit, DatabaseSorting.DESCENDING, topPlayers -> {
-                    // Debug log
-                    System.out.println("Top players callback called with players: " + topPlayers);
-
                     if (topPlayers == null || topPlayers.isEmpty()) {
                         commandSender.sendMessage(Component.text("No players found for the given profile and statistic.").color(ColorManager.NOT_ALLOWED));
                         return;
