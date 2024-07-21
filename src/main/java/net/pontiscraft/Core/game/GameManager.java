@@ -150,8 +150,6 @@ public abstract class GameManager extends ServerManager {
     public void teleportToLobby(Player player) {
         super.teleportToLobby(player);
 
-        Bukkit.broadcast(Component.text("Teleporting player to lobby"));
-
         GameProfile profile = getProfileManager().getProfile(player).getGameProfile();
         profile.setInGame(false);
         profile.updateCombat(null);

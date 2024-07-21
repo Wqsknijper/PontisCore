@@ -88,8 +88,6 @@ public class MainProfile implements DataProfile {
 
     @Override
     public void createProfile(UUID uuid) {
-        Bukkit.broadcast(Component.text("Creating main profile.."));
-
         this.uuid = uuid;
 
         this.names = new Document();
