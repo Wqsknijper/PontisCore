@@ -19,6 +19,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.util.Vector;
 
 import java.util.*;
 
@@ -52,6 +53,7 @@ public abstract class GameManager extends ServerManager {
         this.initiateSettings();
         this.initiateLobbyItems();
 
+
         this.loadSpawns();
         this.spawnNPCs();
 
@@ -84,6 +86,8 @@ public abstract class GameManager extends ServerManager {
 
             this.npcs.put(id, npc);
         });
+
+        this.boostAwayLoop();
     }
 
     private void loadSpawns() {
@@ -143,6 +147,22 @@ public abstract class GameManager extends ServerManager {
             return loc.add(0.5, 0, 0.5);
 
         return getRandomSpawn();
+    }
+
+    public void boostAwayLoop() {
+        getMain().getServer().getScheduler().runTaskTimer(getMain(), new Runnable() {
+            @Override
+            public void run() {
+                getMain().getServer().getOnlinePlayers().forEach(p -> {
+                    npcs.forEach((key, value) -> {
+                        Location npcLoc = value.getStoredLocation();
+                        Location pLoc = p.getLocation();
+                        if (npcLoc.distance(pLoc) < 1)
+                            p.setVelocity(new Vector(pLoc.getX() - npcLoc.getX(), pLoc.getY() - npcLoc.getY(), pLoc.getZ() - npcLoc.getZ()).normalize());
+                    });
+                });
+            }
+        }, 10, 2);
     }
 
     public abstract void spawn(Player player);
