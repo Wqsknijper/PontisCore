@@ -51,6 +51,10 @@
       <id>viaversion-repo</id>
       <url>https://repo.viaversion.com</url>
     </repository>
+    <repository>
+      <id>sonatype</id>
+      <url>https://oss.sonatype.org/content/groups/public/</url>
+    </repository>
   </repositories>
   <dependencies>
     <dependency>
@@ -71,7 +75,36 @@
       <version>5.4</version>
       <scope>provided</scope>
     </dependency>
+    <dependency>
+      <groupId>eu.cloudnetservice.cloudnet</groupId>
+      <artifactId>driver</artifactId>
+      <version>4.0.0-RC10</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>eu.cloudnetservice.cloudnet</groupId>
+      <artifactId>bridge</artifactId>
+      <version>4.0.0-RC10</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>eu.cloudnetservice.cloudnet</groupId>
+      <artifactId>wrapper-jvm</artifactId>
+      <version>4.0.0-RC10</version>
+      <scope>provided</scope>
+    </dependency>
   </dependencies>
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>eu.cloudnetservice.cloudnet</groupId>
+        <artifactId>bom</artifactId>
+        <version>4.0.0-RC10</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
   <properties>
     <maven.compiler.target>17</maven.compiler.target>
     <maven.compiler.source>17</maven.compiler.source>

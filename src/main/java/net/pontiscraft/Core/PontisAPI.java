@@ -1,5 +1,9 @@
 package net.pontiscraft.Core;
 
+import dev.derklaro.aerogel.Injector;
+import eu.cloudnetservice.driver.inject.InjectionLayer;
+import eu.cloudnetservice.driver.registry.ServiceRegistry;
+import eu.cloudnetservice.modules.bridge.player.PlayerManager;
 import lombok.Getter;
 import lombok.Setter;
 import net.pontiscraft.Core.data.LeaderboardManager;
@@ -17,11 +21,18 @@ public class PontisAPI {
     @Getter private final LeaderboardManager leaderboardManager;
     @Getter private final ProfileManager profileManager;
 
+    @Getter private final PlayerManager cloudPlayerManager;
+
     @Setter @Getter private ServerManager serverManager;
     @Setter @Getter private GameManager gameManager;
 
     public PontisAPI(PontisCore spigotCore) {
         this.spigotCore = spigotCore;
+
+        final InjectionLayer<Injector> layer = InjectionLayer.ext();
+        ServiceRegistry serviceRegistry = layer.instance(ServiceRegistry.class);
+
+        this.cloudPlayerManager = serviceRegistry.firstProvider(PlayerManager.class);
 
         this.profileManager = new ProfileManager(this);
         this.databaseManager = new DatabaseManager(spigotCore, profileManager);
