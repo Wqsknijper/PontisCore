@@ -27,6 +27,7 @@ public class MainProfile implements DataProfile {
     private ObjectId id;
     @Getter private UUID uuid;
     @Getter private Player player;
+    @Getter private Date creationDate;
 
     @Getter private boolean loaded = false;
     public MainProfile(Player p) {
@@ -50,6 +51,7 @@ public class MainProfile implements DataProfile {
 
         doc.put("uuid", uuid.toString());
         doc.put("names", this.names);
+        doc.put("creation_date", this.creationDate);
         doc.put("economyprofile", this.economyProfile.toDocument());
         doc.put("gameprofiles", gameProfiles);
 
@@ -61,6 +63,7 @@ public class MainProfile implements DataProfile {
         this.id = document.getObjectId("_id");
         this.uuid = UUID.fromString(document.getString("uuid"));
         this.names = (Document) document.get("names");
+        this.creationDate = (Date) document.getOrDefault("creation_date", new Date());
 
         if (!this.names.containsKey(this.player.getName()))
             this.names.put(this.player.getName(), new Date());
@@ -91,6 +94,8 @@ public class MainProfile implements DataProfile {
 
         this.names = new Document();
         this.names.put(this.player.getName(), new Date());
+
+        this.creationDate = new Date();
 
         this.economyProfile.createProfile(uuid);
         if (this.hasGameProfile)
