@@ -16,21 +16,22 @@ commands:
     permission-message: &cYou do not have permission to use this command.
     permission: rank.admin
     usage: /forcestop
-    aliases: [/fs]
+    aliases: [fs]
   leaderboard:
     description: Get a top for whatever statistic you want.
     permission-message: &cYou do not have permission to use this command.
     permission: rank.trainee
     usage: /leaderboard <profile> <statistic> <amount>
-    aliases: [/lb]
+    aliases: [lb]
   coins:
     description: Shows you your amount of coins.
     usage: /coins
-    aliases: [/coin, /c]
+    aliases: [coin, c]
   discord:
     description: Get a link to our Discord.
     usage: /discord
-    aliases: [/dc, /discordserver]  respond:
+    aliases: [dc, discordserver]
+  respond:
     description: Respond to last messaged player.
     usage: /respond <message>
     aliases: [r]
