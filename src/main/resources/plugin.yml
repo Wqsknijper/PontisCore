@@ -30,4 +30,11 @@ commands:
   discord:
     description: Get a link to our Discord.
     usage: /discord
-    aliases: [/dc, /discordserver]
+    aliases: [/dc, /discordserver]  respond:
+    description: Respond to last messaged player.
+    usage: /respond <message>
+    aliases: [r]
+  tell:
+    description: Message a player.
+    usage: /tell <player> <message>
+    aliases: [w, message, pm, msg, whisper]

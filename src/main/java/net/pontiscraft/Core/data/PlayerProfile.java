@@ -24,6 +24,8 @@ public class PlayerProfile {
     @Getter @Accessors(fluent = true) private Boolean hasPrefix = false;
     @Setter private String suffix = "";
 
+    @Getter @Setter private Player lastMessaged;
+
     private final MainProfile parent;
 
     public PlayerProfile(MainProfile p) {

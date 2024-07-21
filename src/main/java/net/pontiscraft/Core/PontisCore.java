@@ -66,6 +66,8 @@ public class PontisCore extends JavaPlugin {
         getServer().getPluginCommand("leaderboard").setExecutor(new LeaderboardCommand(this));
         getServer().getPluginCommand("coins").setExecutor(new CoinsCommand(this));
         getServer().getPluginCommand("discord").setExecutor(new DiscordCommand());
+        getServer().getPluginCommand("tell").setExecutor(new TellCommand(this));
+        getServer().getPluginCommand("respond").setExecutor(new RespondCommand(this));
     }
 
     private void registerListeners() {
