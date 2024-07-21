@@ -38,3 +38,8 @@ commands:
     description: Message a player.
     usage: /tell <player> <message>
     aliases: [w, message, pm, msg, whisper]
+  kick:
+    description: Kick a player.
+    usage: /kick <player> <reason>
+    permission: rank.trainee
+    permission-message: &cYou do not have the right to use this command :)

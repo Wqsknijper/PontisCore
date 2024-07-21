@@ -6,7 +6,14 @@ import lombok.Getter;
 import lombok.SneakyThrows;
 import net.kyori.adventure.text.Component;
 import net.luckperms.api.LuckPerms;
-import net.pontiscraft.Core.commands.*;
+import net.pontiscraft.Core.commands.communication.RespondCommand;
+import net.pontiscraft.Core.commands.communication.TellCommand;
+import net.pontiscraft.Core.commands.development.ForcestopCommand;
+import net.pontiscraft.Core.commands.game.CoinsCommand;
+import net.pontiscraft.Core.commands.game.KillCommand;
+import net.pontiscraft.Core.commands.development.LeaderboardCommand;
+import net.pontiscraft.Core.commands.socials.DiscordCommand;
+import net.pontiscraft.Core.commands.staff.KickCommand;
 import net.pontiscraft.Core.configuration.ConfigLoader;
 import net.pontiscraft.Core.listeners.*;
 import net.pontiscraft.Core.ranks.ChatListener;
@@ -68,6 +75,7 @@ public class PontisCore extends JavaPlugin {
         getServer().getPluginCommand("discord").setExecutor(new DiscordCommand());
         getServer().getPluginCommand("tell").setExecutor(new TellCommand(this));
         getServer().getPluginCommand("respond").setExecutor(new RespondCommand(this));
+        getServer().getPluginCommand("kick").setExecutor(new KickCommand(this.pontisAPI));
     }
 
     private void registerListeners() {
