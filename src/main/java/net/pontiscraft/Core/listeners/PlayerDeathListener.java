@@ -37,13 +37,13 @@ public class PlayerDeathListener implements Listener {
         GameProfile attackerProfile = api.getProfileManager().getProfile(e.getAttacker()).getGameProfile();
         if (victimKillstreak > 10) {
             Bukkit.broadcast(
-                    Component.newline().append(
-                    Component.text(e.getAttacker().getName()).color(attackerProfile.getParent().getPlayerProfile().getDisplayNameRankColor())).append(
-                    Component.text(" has ended ").color(ColorManager.GRAY)).append(
-                    Component.text(e.getVictim().getName()).color(victimProfile.getParent().getPlayerProfile().getDisplayNameRankColor())).append(
-                    Component.text("'s killstreak of ").color(ColorManager.GRAY)).append(
-                    Component.text(victimKillstreak).color(ColorManager.GREEN).decorate(TextDecoration.BOLD)).append(
-                    Component.newline())
+                    Component.newline()
+                            .append(Component.text(e.getAttacker().getName()).color(attackerProfile.getParent().getPlayerProfile().getDisplayNameRankColor()))
+                            .append(Component.text(" has ended ").color(ColorManager.LIGHT_RED))
+                            .append(Component.text(e.getVictim().getName()).color(victimProfile.getParent().getPlayerProfile().getDisplayNameRankColor()))
+                            .append(Component.text("'s killstreak of ").color(ColorManager.LIGHT_RED))
+                            .append(Component.text(victimKillstreak).color(ColorManager.YELLOW).decorate(TextDecoration.BOLD))
+                            .append(Component.newline())
             );
 
             attackerProfile.getParent().getEconomyProfile().addCoins(5);
