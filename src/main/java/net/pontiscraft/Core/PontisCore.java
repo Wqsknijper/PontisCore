@@ -2,6 +2,7 @@ package net.pontiscraft.Core;
 
 import com.viaversion.viaversion.api.Via;
 import com.viaversion.viaversion.api.ViaAPI;
+import eu.cloudnetservice.driver.event.EventManager;
 import lombok.Getter;
 import lombok.SneakyThrows;
 import net.kyori.adventure.text.Component;
@@ -14,8 +15,10 @@ import net.pontiscraft.Core.commands.game.KillCommand;
 import net.pontiscraft.Core.commands.development.LeaderboardCommand;
 import net.pontiscraft.Core.commands.socials.DiscordCommand;
 import net.pontiscraft.Core.commands.staff.KickCommand;
+import net.pontiscraft.Core.commands.staff.punishments.*;
 import net.pontiscraft.Core.configuration.ConfigLoader;
 import net.pontiscraft.Core.listeners.*;
+import net.pontiscraft.Core.listeners.cloudnet.PlayerCloudConnectListener;
 import net.pontiscraft.Core.ranks.ChatListener;
 import net.pontiscraft.Core.utils.ColorManager;
 import org.bukkit.configuration.InvalidConfigurationException;
@@ -69,13 +72,30 @@ public class PontisCore extends JavaPlugin {
 
     private void registerCommands() {
         getServer().getPluginCommand("kill").setExecutor(new KillCommand(this));
+
         getServer().getPluginCommand("forcestop").setExecutor(new ForcestopCommand(this));
+
         getServer().getPluginCommand("leaderboard").setExecutor(new LeaderboardCommand(this));
+
         getServer().getPluginCommand("coins").setExecutor(new CoinsCommand(this));
+
         getServer().getPluginCommand("discord").setExecutor(new DiscordCommand());
+
         getServer().getPluginCommand("tell").setExecutor(new TellCommand(this));
+
         getServer().getPluginCommand("respond").setExecutor(new RespondCommand(this));
+
         getServer().getPluginCommand("kick").setExecutor(new KickCommand(this.pontisAPI));
+
+        getServer().getPluginCommand("punish").setExecutor(new PunishCommand(this.pontisAPI));
+        getServer().getPluginCommand("punish").setTabCompleter(new PunishTabCompleter(this.pontisAPI));
+
+        getServer().getPluginCommand("gettrack").setExecutor(new GetTrackCommand(this.pontisAPI));
+        getServer().getPluginCommand("gettrack").setTabCompleter(new GetTrackTabCompleter(this.pontisAPI));
+
+        getServer().getPluginCommand("history").setExecutor(new HistoryCommand(this.pontisAPI));
+
+        getServer().getPluginCommand("acban").setExecutor(new AcbanCommand(this.pontisAPI));
     }
 
     private void registerListeners() {
@@ -88,6 +108,9 @@ public class PontisCore extends JavaPlugin {
         pm.registerEvents(new PlayerDeathListener(this.pontisAPI), this);
         pm.registerEvents(new ChatListener(this.pontisAPI), this);
         pm.registerEvents(new NPCClickListener(), this);
-    }
 
+        // CloudNet
+        EventManager eventManager = pontisAPI.getLayer().instance(EventManager.class);
+        eventManager.registerListener(new PlayerCloudConnectListener(pontisAPI));
+    }
 }

@@ -26,10 +26,12 @@ public class PontisAPI {
     @Setter @Getter private ServerManager serverManager;
     @Setter @Getter private GameManager gameManager;
 
+    @Getter private final InjectionLayer<Injector> layer;
+
     public PontisAPI(PontisCore spigotCore) {
         this.spigotCore = spigotCore;
 
-        final InjectionLayer<Injector> layer = InjectionLayer.ext();
+        this.layer = InjectionLayer.ext();
         ServiceRegistry serviceRegistry = layer.instance(ServiceRegistry.class);
 
         this.cloudPlayerManager = serviceRegistry.firstProvider(PlayerManager.class);

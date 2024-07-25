@@ -11,7 +11,9 @@ import net.luckperms.api.model.user.User;
 import net.pontiscraft.Core.PontisAPI;
 import net.pontiscraft.Core.ranks.TablistManager;
 import net.pontiscraft.Core.staff.punishments.Punishment;
+import net.pontiscraft.Core.staff.punishments.PunishmentType;
 import net.pontiscraft.Core.utils.ColorManager;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 public class PlayerProfile {
@@ -28,7 +30,8 @@ public class PlayerProfile {
 
     @Getter @Setter private Player lastMessaged;
 
-    @Getter @Setter private Punishment punishment;
+    @Getter @Setter private Punishment warn;
+    @Getter @Setter private Punishment mute;
     @Getter @Setter private boolean allowedToChat = false;
 
     private final MainProfile parent;
@@ -61,13 +64,22 @@ public class PlayerProfile {
 
         this.tablistManager = new TablistManager(parent.getPlayer(), api.getSpigotCore(), this);
 
-        PontisAPI.getPontisAPI().getDatabaseManager().getActivePunishmentDocument(p.getPlayer(), (doc) -> {
+        PontisAPI.getPontisAPI().getDatabaseManager().getActiveMuteDocument(p.getPlayer().getUniqueId(), (doc) -> {
             if (doc == null) {
                 this.allowedToChat = true;
                 return;
             }
 
-            this.punishment = new Punishment(p.getPlayer()).fromDocument(doc);
+            this.mute = new Punishment(p.getPlayer()).fromDocument(doc);
+        });
+
+        PontisAPI.getPontisAPI().getDatabaseManager().getActiveWarnDocument(p.getPlayer().getUniqueId(), (doc) -> {
+            if (doc == null) {
+                return;
+            }
+
+            this.warn = new Punishment(p.getPlayer()).fromDocument(doc);
+            this.warn.showPunishment();
         });
     }
 

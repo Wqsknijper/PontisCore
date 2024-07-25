@@ -1,6 +1,5 @@
 package net.pontiscraft.Core.database;
 
-import lombok.Getter;
 import org.reactivestreams.Subscriber;
 import org.reactivestreams.Subscription;
 
@@ -8,53 +7,52 @@ import java.util.function.Consumer;
 
 public class DefaultSubscriber<T> implements Subscriber<T> {
 
-    @Getter
-    private final long maxResults;
+    private final int bufferSize;
+    private Consumer<T> onNext;
+    private Runnable onComplete;
+    private Consumer<Throwable> onError;
 
-    public DefaultSubscriber(long maxResults) {
-        this.maxResults = maxResults;
-    }
-
-    private Runnable onCompleteRunnable = null;
-
-    public void executeOnComplete(Runnable runnable) {
-        this.onCompleteRunnable = runnable;
-    }
-
-    private Consumer<Object> onNextConsumer = null;
-
-    public void executeOnNext(Consumer<Object> consumer) {
-        this.onNextConsumer = consumer;
-    }
-
-    private Consumer<Throwable> onErrorConsumer = null;
-
-    public void executeOnError(Consumer<Throwable> consumer) {
-        this.onErrorConsumer = consumer;
+    public DefaultSubscriber(int bufferSize) {
+        this.bufferSize = bufferSize;
     }
 
     @Override
-    public void onNext(Object o) {
-        if (onNextConsumer != null)
-            onNextConsumer.accept(o);
+    public void onSubscribe(Subscription s) {
+        s.request(bufferSize);
     }
 
     @Override
-    public void onSubscribe(Subscription subscription) {
-        subscription.request(maxResults);
+    public void onNext(T t) {
+        if (onNext != null) {
+            onNext.accept(t);
+        }
     }
 
     @Override
-    public void onError(Throwable throwable) {
-        if (onErrorConsumer != null)
-            onErrorConsumer.accept(throwable);
-
-        throwable.printStackTrace();
+    public void onError(Throwable t) {
+        if (onError != null) {
+            onError.accept(t);
+        } else {
+            t.printStackTrace();  // Print stacktrace if no custom error handler is provided
+        }
     }
 
     @Override
     public void onComplete() {
-        if (onCompleteRunnable != null)
-            onCompleteRunnable.run();
+        if (onComplete != null) {
+            onComplete.run();
+        }
+    }
+
+    public void executeOnNext(Consumer<T> onNext) {
+        this.onNext = onNext;
+    }
+
+    public void executeOnComplete(Runnable onComplete) {
+        this.onComplete = onComplete;
+    }
+
+    public void executeOnError(Consumer<Throwable> onError) {
+        this.onError = onError;
     }
 }

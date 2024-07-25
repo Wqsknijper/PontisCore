@@ -1,10 +1,5 @@
 package net.pontiscraft.Core.listeners;
 
-import eu.cloudnetservice.driver.event.Event;
-import eu.cloudnetservice.driver.event.EventListener;
-import eu.cloudnetservice.modules.bridge.event.BridgeProxyPlayerLoginEvent;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.TextDecoration;
 import net.pontiscraft.Core.PontisAPI;
 import net.pontiscraft.Core.PontisCore;
 import net.pontiscraft.Core.data.GameProfile;
@@ -12,7 +7,6 @@ import net.pontiscraft.Core.events.PlayerDeathEvent;
 import net.pontiscraft.Core.server.ServerSettings;
 import net.pontiscraft.Core.staff.punishments.Punishment;
 import net.pontiscraft.Core.staff.punishments.PunishmentType;
-import net.pontiscraft.Core.utils.ColorManager;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -29,35 +23,6 @@ public class PlayerConnectionListener implements Listener {
         this.api = core.getPontisAPI();
     }
 
-    @EventListener
-    public void onConnect(BridgeProxyPlayerLoginEvent event) {
-        api.getDatabaseManager().getActivePunishmentDocument(event.cloudPlayer().uniqueId(), (document) -> {
-            if (document == null) return;
-
-            Punishment punishment = new Punishment(event.cloudPlayer().uniqueId()).fromDocument(document);
-
-            if (punishment.getType() == PunishmentType.BAN)
-                PontisAPI.getPontisAPI().getCloudPlayerManager().playerExecutor(punishment.getUuid()).kick(
-                        Component.text("Pontis").color(ColorManager.MAIN_PONTIS).decorate(TextDecoration.BOLD)
-                                .append(Component.newline())
-                                .append(Component.newline())
-                                .append(Component.text("You are currently banned from the server").color(ColorManager.LIGHT_RED))
-                                .append(Component.newline())
-                                .append(Component.newline())
-                                .append(Component.text("Reason: ").color(ColorManager.GRAY))
-                                .append(Component.text(punishment.getReason()).color(ColorManager.WHITE))
-                                .append(Component.newline())
-                                .append(Component.text("Duration: ").color(ColorManager.GRAY))
-                                .append(Component.text(punishment.calculateDuration()).color(ColorManager.WHITE))
-                                .append(Component.newline())
-                                .append(Component.newline())
-                                .append(Component.text("Unfair? Appeal in our Discord:").color(ColorManager.SECONDARY_PONTIS))
-                                .append(Component.newline())
-                                .append(Component.text("discord.pontis.gg").color(ColorManager.BLUE))
-                );
-        });
-    }
-
     @EventHandler(priority = EventPriority.LOWEST)
     public void onJoin(PlayerJoinEvent event) {
         event.joinMessage(null);
@@ -65,7 +30,12 @@ public class PlayerConnectionListener implements Listener {
         new BukkitRunnable() {
             @Override
             public void run() {
-                if (api.getServerManager().getServerSettings().teleportToLobbyOnJoinSetting())
+                if (!event.getPlayer().isOnline()) {
+                    this.cancel();
+                    return;
+                }
+
+                if (api.getServerManager().getServerSettings().teleportToLobbyOnJoinSetting() && event.getPlayer().isOnline())
                     api.getServerManager().teleportToLobby(event.getPlayer());
             }
         }.runTaskLater(pontisCore, 3);

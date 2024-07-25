@@ -8,6 +8,7 @@ import net.pontiscraft.Core.PontisAPI;
 import net.pontiscraft.Core.data.MainProfile;
 import net.pontiscraft.Core.data.PlayerProfile;
 import net.pontiscraft.Core.staff.punishments.Punishment;
+import net.pontiscraft.Core.staff.punishments.PunishmentType;
 import net.pontiscraft.Core.utils.ColorManager;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -29,21 +30,19 @@ public class ChatListener implements Listener, ChatRenderer {
 
         MainProfile profile = api.getProfileManager().getProfile(event.getPlayer());
         
-        if (profile.getPlayerProfile().getLuckpermsUser() == null || (!profile.getPlayerProfile().isAllowedToChat() && profile.getPlayerProfile().getPunishment() == null)) {
+        if (profile.getPlayerProfile().getLuckpermsUser() == null || (!profile.getPlayerProfile().isAllowedToChat() && profile.getPlayerProfile().getMute() == null)) {
             event.getPlayer().sendMessage(Component.text("An error occurred while attempting to load your chat-profile. Please try again and report to an administrator if it doesn't solve itself!").color(ColorManager.LIGHT_RED));
             event.setCancelled(true);
             return;
         }
 
-        Punishment punishment = profile.getPlayerProfile().getPunishment();
-        if (punishment != null && punishment.getActive()) {
+        Punishment punishment = profile.getPlayerProfile().getMute();
+        if (punishment != null && punishment.getType() == PunishmentType.MUTE && punishment.isActive()) {
             event.setCancelled(true);
-            event.getPlayer().sendMessage(
-                    Component.text("You are currently muted!")
-                            .append(Component.text("\nReason: " + punishment.getReason()))
-                            .append(Component.text("\nDuration: " + punishment.calculateDuration()))
-                            .color(ColorManager.LIGHT_RED)
-            );
+            punishment.showPunishment();
+        } else {
+            profile.getPlayerProfile().setMute(null);
+            profile.getPlayerProfile().setAllowedToChat(true);
         }
     }
 

@@ -44,3 +44,23 @@ commands:
     usage: /kick <player> <reason>
     permission: rank.trainee
     permission-message: &cYou do not have the right to use this command :)
+  punish:
+    description: Punish a player.
+    usage: /punish <player> <track> [<reason>]
+    permission: rank.mod
+    aliases: [pu, p, ban, mute, warn]
+  history:
+    description: Get punishment history of a player.
+    usage: /history <player>
+    permission: rank.trainee
+    aliases: [his, h, punishmenthistory, phistory, ph]
+  gettrack:
+    description: Get punishment track of punishment.
+    usage: /gettrack <track>
+    permission: rank.trainee
+    aliases: [track, gt, tr]
+  acban:
+    description: Command for anticheat to ban a player.
+    usage: /acban <player>
+    permission: rank.mod
+    aliases: [acb, anticheatban]

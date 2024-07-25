@@ -9,13 +9,15 @@ import com.mongodb.reactivestreams.client.MongoDatabase;
 import lombok.Getter;
 import net.pontiscraft.Core.PontisCore;
 import net.pontiscraft.Core.staff.punishments.Punishment;
+import net.pontiscraft.Core.staff.punishments.PunishmentTrack;
 import org.bson.Document;
-import org.bson.types.ObjectId;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.UUID;
+import org.reactivestreams.Subscriber;
+import org.reactivestreams.Subscription;
+
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 public class DatabaseManager {
@@ -58,30 +60,30 @@ public class DatabaseManager {
         });
 
         updateSubscriber.executeOnError(throwable -> {
-            throwable.printStackTrace();
+            throwable.printStackTrace(); // Log the stacktrace if an error occurs
             callback.accept(null);
         });
 
         collection.updateOne(filter, new Document("$set", newDoc)).subscribe(updateSubscriber);
     }
 
-    public void getDocuments(MongoCollection<Document> collection, Document filter, Consumer<List<Document>> callback, int maxValues) {
-        DefaultSubscriber<Document> sub = new DefaultSubscriber<>(maxValues);
+    public void getDocuments(MongoCollection<Document> collection, Document filter, Consumer<List<Document>> callback) {
+        DefaultSubscriber<Document> sub = new DefaultSubscriber<>(Integer.MAX_VALUE);
 
         List<Document> documents = new ArrayList<>();
 
-        sub.executeOnNext(doc -> {
-            documents.add((Document) doc);
+        sub.executeOnNext(documents::add);
+
+        sub.executeOnComplete(() -> {
+            callback.accept(Collections.unmodifiableList(documents));
         });
 
-        sub.executeOnComplete(() -> callback.accept(Collections.unmodifiableList(documents)));
-
         sub.executeOnError(throwable -> {
-            throwable.printStackTrace();
+            throwable.printStackTrace(); // Log the stacktrace if an error occurs
             callback.accept(Collections.emptyList());
         });
 
-        collection.find(filter).limit(maxValues).subscribe(sub);
+        collection.find(filter).subscribe(sub);
     }
 
     public void getDocument(MongoCollection<Document> collection, Document filter, Consumer<Document> callback) {
@@ -91,7 +93,7 @@ public class DatabaseManager {
             } else {
                 callback.accept(null);
             }
-        }, 1);
+        });
     }
 
     public void getPlayerProfileDocument(Player player, Consumer<Document> callback) {
@@ -114,12 +116,56 @@ public class DatabaseManager {
         });
     }
 
-    public void getActivePunishmentDocument(Player player, Consumer<Document> callback) {
-        this.getActivePunishmentDocument(player.getUniqueId(), callback);
+    public void getActiveBanDocument(UUID uuid, Consumer<Document> callback) {
+        getActivePunishmentDocument(uuid, "BAN", callback);
     }
 
-    public void getActivePunishmentDocument(UUID player, Consumer<Document> callback) {
-        getDocument(getPunishmentsCollection(), new Document("uuid", player.toString()).append("active", true), callback);
+    public void getActiveMuteDocument(UUID uuid, Consumer<Document> callback) {
+        getActivePunishmentDocument(uuid, "MUTE", callback);
+    }
+
+    public void getActiveWarnDocument(UUID uuid, Consumer<Document> callback) {
+        getActivePunishmentDocument(uuid, "WARN", callback);
+    }
+
+    public void getPunishmentDocuments(UUID uuid, Consumer<List<Document>> callback) {
+        getDocuments(getPunishmentsCollection(), new Document("uuid", uuid.toString()), callback);
+    }
+
+    public void getActivePunishmentDocument(UUID uuid, String type, Consumer<Document> callback) {
+        Document filter = new Document("uuid", uuid.toString())
+                .append("active", true)
+                .append("type", type)
+                .append("$or", Arrays.asList(
+                        new Document("expiryDate", new Document("$gt", new Date())), // expiryDate > huidige datum
+                        new Document("expiryDate", new Document("$lt", "$startDate")) // expiryDate < startDate
+                ));
+
+        getDocuments(getPunishmentsCollection(), filter, (docs) -> {
+            if (docs.isEmpty()) {
+                callback.accept(null);
+                return;
+            }
+
+            Document selected = docs.get(0);
+            for (Document doc : docs) {
+                if (doc.getDate("startDate").after(selected.getDate("startDate"))) {
+                    selected = doc;
+                }
+            }
+
+            callback.accept(selected);
+        });
+    }
+
+
+    public void getTotalPunishmentsOfTrack(UUID uuid, PunishmentTrack track, Consumer<Integer> callback) {
+        Document filter = new Document("uuid", uuid.toString())
+                .append("track", track.toString());
+
+        getDocuments(getPunishmentsCollection(), filter, (docs) -> {
+            callback.accept(docs.size());
+        });
     }
 
     public void storePunishmentDocument(Punishment punishment, Document punishmentDocument, Consumer<Boolean> callback) {
