@@ -64,3 +64,8 @@ commands:
     usage: /acban <player>
     permission: rank.mod
     aliases: [acb, anticheatban]
+  staffchat:
+    description: Talk to other staff.
+    usage: /staffchat <message>
+    permission: rank.designer
+    aliases: [sc]

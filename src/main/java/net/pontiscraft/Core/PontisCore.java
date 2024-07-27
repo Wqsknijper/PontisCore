@@ -15,9 +15,11 @@ import net.pontiscraft.Core.commands.game.KillCommand;
 import net.pontiscraft.Core.commands.development.LeaderboardCommand;
 import net.pontiscraft.Core.commands.socials.DiscordCommand;
 import net.pontiscraft.Core.commands.staff.KickCommand;
+import net.pontiscraft.Core.commands.staff.StaffchatCommand;
 import net.pontiscraft.Core.commands.staff.punishments.*;
 import net.pontiscraft.Core.configuration.ConfigLoader;
 import net.pontiscraft.Core.listeners.*;
+import net.pontiscraft.Core.listeners.cloudnet.CloudChannelMessageListener;
 import net.pontiscraft.Core.listeners.cloudnet.PlayerCloudConnectListener;
 import net.pontiscraft.Core.ranks.ChatListener;
 import net.pontiscraft.Core.utils.ColorManager;
@@ -96,6 +98,8 @@ public class PontisCore extends JavaPlugin {
         getServer().getPluginCommand("history").setExecutor(new HistoryCommand(this.pontisAPI));
 
         getServer().getPluginCommand("acban").setExecutor(new AcbanCommand(this.pontisAPI));
+
+        getServer().getPluginCommand("staffchat").setExecutor(new StaffchatCommand(this.pontisAPI));
     }
 
     private void registerListeners() {
@@ -112,5 +116,6 @@ public class PontisCore extends JavaPlugin {
         // CloudNet
         EventManager eventManager = pontisAPI.getLayer().instance(EventManager.class);
         eventManager.registerListener(new PlayerCloudConnectListener(pontisAPI));
+        eventManager.registerListener(new CloudChannelMessageListener(pontisAPI));
     }
 }
