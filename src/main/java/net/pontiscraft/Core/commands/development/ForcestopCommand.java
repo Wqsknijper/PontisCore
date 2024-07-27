@@ -19,7 +19,7 @@ public class ForcestopCommand implements CommandExecutor {
 
     @Override
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {
-        if (!commandSender.hasPermission("rank.owner")) return false;
+        if (!commandSender.hasPermission("rank.admin")) return false;
 
         core.getServer().setWhitelist(true);
 
