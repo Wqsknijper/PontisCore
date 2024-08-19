@@ -29,6 +29,8 @@ public class MainProfile implements DataProfile {
     @Getter private Player player;
     @Getter private Date creationDate;
 
+    @Getter private String lastIP;
+
     @Getter private boolean loaded = false;
     public MainProfile(Player p) {
         this.player = p;
@@ -50,6 +52,7 @@ public class MainProfile implements DataProfile {
         }
 
         doc.put("uuid", uuid.toString());
+        doc.put("last_ip", player.getAddress().toString());
         doc.put("names", this.names);
         doc.put("creation_date", this.creationDate);
         doc.put("economyprofile", this.economyProfile.toDocument());
@@ -64,6 +67,7 @@ public class MainProfile implements DataProfile {
         this.uuid = UUID.fromString(document.getString("uuid"));
         this.names = (Document) document.get("names");
         this.creationDate = (Date) document.getOrDefault("creation_date", new Date());
+        this.lastIP = (String) document.getOrDefault("last_ip", "0.0.0.0");
 
         if (!this.names.containsKey(this.player.getName()))
             this.names.put(this.player.getName(), new Date());

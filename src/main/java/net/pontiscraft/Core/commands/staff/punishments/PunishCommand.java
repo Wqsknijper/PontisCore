@@ -1,5 +1,8 @@
 package net.pontiscraft.Core.commands.staff.punishments;
 
+import eu.cloudnetservice.driver.channel.ChannelMessage;
+import eu.cloudnetservice.driver.document.property.DocProperty;
+import eu.cloudnetservice.driver.network.buffer.DataBuf;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.pontiscraft.Core.PontisAPI;
@@ -16,6 +19,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.Optional;
@@ -48,18 +52,27 @@ public class PunishCommand  implements CommandExecutor {
             return true;
         }
 
-        punish(target, sender, track, args.length > 2 ? String.join(" ", Arrays.copyOfRange(args, 2, args.length)) : null);
+        PontisAPI.getPontisAPI().getDatabaseManager().getPlayerProfileDocument(target.getUniqueId(), (doc) -> {
+            String current_ip = "0.0.0.0";
+            if (doc != null) current_ip = (String) doc.getOrDefault("last_ip", current_ip);
+            if (target.isOnline()) current_ip = target.getPlayer().getAddress().getHostString();
+
+            punish(target, sender, track, args.length > 2 ? String.join(" ", Arrays.copyOfRange(args, 2, args.length)) : null, current_ip);
+        });
 
         return true;
     }
 
-    public static void punish(OfflinePlayer target, CommandSender sender, PunishmentTrack track, @Nullable String reason) {
+    public static void punish(OfflinePlayer target, CommandSender sender, PunishmentTrack track, @Nullable String reason, String ip) {
         sender.sendMessage(Component.empty().append(Component.text("Punishing " + target.getName() + " for: ").color(ColorManager.SECONDARY_PONTIS)).append(Component.text(track.name()).color(ColorManager.WHITE)));
         PontisAPI.getPontisAPI().getDatabaseManager().getTotalPunishmentsOfTrack(target.getUniqueId(), track, (amount) -> {
             TrackPunishment examplePunishment = track.getNext(amount);
 
             Punishment punishment = new Punishment(target.getUniqueId());
             punishment.setUsername(target.getName());
+            if (target.isOnline())
+                punishment.setIp(target.getPlayer().getAddress().toString());
+
             punishment.setType(examplePunishment.type());
             punishment.setFollowedTrack(track);
 
@@ -79,25 +92,25 @@ public class PunishCommand  implements CommandExecutor {
                 punishment.setPunisherName("AntiCheat");
             }
 
-            Bukkit.getOnlinePlayers().stream().filter(p -> p.hasPermission("rank.trainee")).forEach(p -> p.sendMessage(Component.empty()
-                    .append(Component.text("Punishments").color(ColorManager.LIGHT_RED).decorate(TextDecoration.BOLD))
-                    .append(Component.space())
-                    .append(Component.text(target.getName() == null ? "???" : target.getName()).color(ColorManager.WHITE))
-                    .append(Component.space())
-                    .append(Component.text("was punished by").color(ColorManager.SECONDARY_PONTIS))
-                    .append(Component.space())
-                    .append(Component.text(sender instanceof Player ? sender.getName() : "AntiCheat").color(ColorManager.WHITE))
-                    .append(Component.space())
-                    .append(Component.text("for").color(ColorManager.SECONDARY_PONTIS))
-                    .append(Component.space())
-                    .append(Component.text(punishment.getReason()).color(ColorManager.WHITE))
-                    .append(Component.space())
-                    .append(Component.text("with a duration of").color(ColorManager.SECONDARY_PONTIS))
-                    .append(Component.space())
-                    .append(Component.text(punishment.getInitialDuration()).color(ColorManager.WHITE))
-            ));
-
             punishment.issue();
+
+            ChannelMessage.builder()
+                    .channel("pontiscore")
+                    .message("staff_punishment_announce")
+                    .buffer(
+                            DataBuf.empty()
+                                    .writeByteArray(punishment.getDuration().getBytes(StandardCharsets.UTF_8))
+                                    .writeString(punishment.getPunisherName())
+                                    .writeDataBuf(
+                                            DataBuf.empty()
+                                                    .writeString(punishment.getReason())
+                                                    .writeByteArray(punishment.getPunisherName().getBytes(StandardCharsets.UTF_8))
+                                                    .writeObject(punishment.getType().toString())
+                                    )
+                    )
+                    .targetAll()
+                    .build()
+                    .send();
         });
     }
 }

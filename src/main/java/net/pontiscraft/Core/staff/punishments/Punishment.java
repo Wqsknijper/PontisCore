@@ -1,5 +1,7 @@
     package net.pontiscraft.Core.staff.punishments;
 
+    import eu.cloudnetservice.driver.channel.ChannelMessage;
+    import eu.cloudnetservice.driver.network.buffer.DataBuf;
     import lombok.Getter;
     import lombok.Setter;
     import net.kyori.adventure.text.Component;
@@ -24,6 +26,7 @@
 
         @Getter ObjectId id;
         @Setter @Getter UUID uuid;
+        @Setter @Getter String ip;
         @Setter @Getter String username;
 
         @Setter @Getter String reason;
@@ -74,6 +77,14 @@
                         this.showPunishment();
                     }
                 }
+
+                ChannelMessage.builder()
+                        .channel("pontiscore")
+                        .message("staff_punishment_update")
+                        .buffer(DataBuf.empty().writeUniqueId(this.uuid).writeString(this.type.toString()))
+                        .targetAll()
+                        .build()
+                        .send();
             });
         }
 
@@ -87,7 +98,7 @@
         public void showPunishment() {
             if (this.type == PunishmentType.BAN)
                 PontisAPI.getPontisAPI().getCloudPlayerManager().playerExecutor(this.uuid).kick(
-                        Component.empty().append(Component.text("Pontis").color(ColorManager.MAIN_PONTIS).decorate(TextDecoration.BOLD)).append(Component.space()).append(Component.text("BETA").color(ColorManager.YELLOW).decorate(TextDecoration.BOLD))
+                        Component.empty().append(Component.text("Pontis").color(ColorManager.MAIN_PONTIS).decorate(TextDecoration.BOLD))
                                 .append(Component.newline())
                                 .append(Component.newline())
                                 .append(Component.text("You are currently banned from the server").color(ColorManager.LIGHT_RED))
@@ -131,12 +142,17 @@
                 );
         }
 
+        public static Punishment getFromDocument(Document doc) {
+            return new Punishment(UUID.fromString(doc.getString("uuid"))).fromDocument(doc);
+        }
+
         public Document toDocument() {
             Document doc = new Document();
             if (this.id != null)
                 doc.put("_id", this.id);
 
             doc.put("uuid", this.uuid.toString());
+            doc.put("ip", this.ip);
             doc.put("username", this.username);
             doc.put("type", this.type.toString());
             doc.put("track", this.followedTrack.toString());
@@ -159,6 +175,7 @@
             try {
                 this.id = doc.getObjectId("_id");
                 this.uuid = UUID.fromString(doc.getString("uuid"));
+                this.ip = (String) doc.getOrDefault("ip", "");
                 this.username = doc.getString("username");
                 this.type = PunishmentType.valueOf(doc.getString("type").toUpperCase());
                 this.followedTrack = PunishmentTrack.valueOf(doc.getString("track"));

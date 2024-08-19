@@ -13,8 +13,11 @@ import net.pontiscraft.Core.ranks.TablistManager;
 import net.pontiscraft.Core.staff.punishments.Punishment;
 import net.pontiscraft.Core.staff.punishments.PunishmentType;
 import net.pontiscraft.Core.utils.ColorManager;
+import org.bson.Document;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+
+import java.util.function.Consumer;
 
 public class PlayerProfile {
 
@@ -64,22 +67,28 @@ public class PlayerProfile {
 
         this.tablistManager = new TablistManager(parent.getPlayer(), api.getSpigotCore(), this);
 
-        PontisAPI.getPontisAPI().getDatabaseManager().getActiveMuteDocument(p.getPlayer().getUniqueId(), (doc) -> {
-            if (doc == null) {
-                this.allowedToChat = true;
-                return;
-            }
+        this.checkPunishment(PunishmentType.MUTE);
+        this.checkPunishment(PunishmentType.WARN);
+    }
 
-            this.mute = new Punishment(p.getPlayer()).fromDocument(doc);
-        });
-
-        PontisAPI.getPontisAPI().getDatabaseManager().getActiveWarnDocument(p.getPlayer().getUniqueId(), (doc) -> {
-            if (doc == null) {
-                return;
-            }
-
-            this.warn = new Punishment(p.getPlayer()).fromDocument(doc);
-            this.warn.showPunishment();
+    public void checkPunishment(PunishmentType type) {
+        PontisAPI.getPontisAPI().getDatabaseManager().getActivePunishmentDocument(parent.getPlayer().getUniqueId(), type.toString(), (doc) -> {
+            if (doc != null) {
+                Punishment pu = new Punishment(parent.getPlayer()).fromDocument(doc);
+                switch (type) {
+                    case BAN -> {
+                        pu.showPunishment();
+                    }
+                    case MUTE -> {
+                        this.allowedToChat = false;
+                        this.mute = pu;
+                    }
+                    case WARN -> {
+                        pu.showPunishment();
+                        this.warn = pu;
+                    }
+                }
+            } else if (type == PunishmentType.MUTE) this.allowedToChat = true;
         });
     }
 

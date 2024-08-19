@@ -11,6 +11,7 @@ import net.pontiscraft.Core.database.DatabaseManager;
 import net.pontiscraft.Core.database.ProfileManager;
 import net.pontiscraft.Core.game.GameManager;
 import net.pontiscraft.Core.server.ServerManager;
+import org.bukkit.Bukkit;
 
 public class PontisAPI {
 
@@ -39,6 +40,10 @@ public class PontisAPI {
         this.profileManager = new ProfileManager(this);
         this.databaseManager = new DatabaseManager(spigotCore);
         this.leaderboardManager = new LeaderboardManager(this.databaseManager, profileManager);
+    }
+
+    public static void log(String message) {
+        PontisAPI.getPontisAPI().getSpigotCore().getServer().getLogger().info(message);
     }
 
     public void setAPI(PontisAPI api) {

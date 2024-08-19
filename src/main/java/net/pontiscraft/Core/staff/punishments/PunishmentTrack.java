@@ -10,11 +10,14 @@ import java.util.Optional;
 public enum PunishmentTrack {
 
     CHEATING(new TrackPunishment[]{
-            new TrackPunishment(PunishmentType.BAN, Duration.ofDays(14)),
-            new TrackPunishment(PunishmentType.BAN, Duration.ofDays(30)),
-            new TrackPunishment(PunishmentType.BAN, Duration.ofDays(90)),
-            new TrackPunishment(PunishmentType.BAN, Duration.ofSeconds(-1))
+            new TrackPunishment(PunishmentType.IP_BAN, Duration.ofDays(14)),
+            new TrackPunishment(PunishmentType.IP_BAN, Duration.ofDays(30)),
+            new TrackPunishment(PunishmentType.IP_BAN, Duration.ofDays(90)),
+            new TrackPunishment(PunishmentType.IP_BAN, Duration.ofSeconds(-1))
     }, "Use of illegal modifications"),
+    USERNAME(new TrackPunishment[]{
+            new TrackPunishment(PunishmentType.NAME, Duration.ofSeconds(-1))
+    }, "Inappropriate Username"),
     SWEARING(new TrackPunishment[]{
             new TrackPunishment(PunishmentType.WARN, Duration.ofDays(14)),
             new TrackPunishment(PunishmentType.MUTE, Duration.ofDays(14)),
@@ -88,11 +91,11 @@ public enum PunishmentTrack {
             new TrackPunishment(PunishmentType.BAN, Duration.ofSeconds(-1))
     }, "Multi-accounting"),
     DOXING(new TrackPunishment[]{
-            new TrackPunishment(PunishmentType.BAN, Duration.ofDays(30)),
-            new TrackPunishment(PunishmentType.BAN, Duration.ofSeconds(-1))
+            new TrackPunishment(PunishmentType.IP_BAN, Duration.ofDays(30)),
+            new TrackPunishment(PunishmentType.IP_BAN, Duration.ofSeconds(-1))
     }, "Doxing"),
     NETWORK_BAN(new TrackPunishment[]{
-            new TrackPunishment(PunishmentType.BAN, Duration.ofSeconds(-1))
+            new TrackPunishment(PunishmentType.IP_BAN, Duration.ofSeconds(-1))
     }, "Network ban");
 
     public TrackPunishment getNext(int a) {

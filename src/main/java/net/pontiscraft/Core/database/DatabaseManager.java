@@ -97,7 +97,11 @@ public class DatabaseManager {
     }
 
     public void getPlayerProfileDocument(Player player, Consumer<Document> callback) {
-        getDocument(getProfilesCollection(), new Document("uuid", player.getUniqueId().toString()), callback);
+        getPlayerProfileDocument(player.getUniqueId(), callback);
+    }
+
+    public void getPlayerProfileDocument(UUID uuid, Consumer<Document> callback) {
+        getDocument(getProfilesCollection(), new Document("uuid", uuid.toString()), callback);
     }
 
     public void storePlayerProfileDocument(Player player, Document profileDocument, Consumer<Boolean> callback) {

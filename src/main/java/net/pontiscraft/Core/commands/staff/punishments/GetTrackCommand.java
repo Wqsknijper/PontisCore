@@ -30,7 +30,7 @@ public class GetTrackCommand implements CommandExecutor {
 
         int index = 1;
         for (TrackPunishment pu : track.get().getPunishments()) {
-            puTrack = puTrack.append(Component.text(pu.duration().toSeconds() == -1 ? "permanent" : "" + pu.duration().toDays()).append(Component.space()).append(Component.text(pu.type().toString().toLowerCase())).color(ColorManager.YELLOW)).append(Component.text(index == track.get().getPunishments().length ? "" : " -> ").color(ColorManager.WHITE));
+            puTrack = puTrack.append(Component.text(pu.duration().toSeconds() == -1 ? "permanent" : pu.duration().toDays() + "d").append(Component.space()).append(Component.text(pu.type().toString().toLowerCase())).color(ColorManager.YELLOW)).append(Component.text(index == track.get().getPunishments().length ? "" : " -> ").color(ColorManager.WHITE));
             index++;
         }
 
