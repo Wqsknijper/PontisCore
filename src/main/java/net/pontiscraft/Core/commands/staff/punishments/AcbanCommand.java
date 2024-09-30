@@ -28,7 +28,7 @@ public class AcbanCommand implements CommandExecutor {
         if (target == null) return false;
 
         if (!target.hasPermission("rank.designer"))
-            PunishCommand.punish(target, sender, PunishmentTrack.CHEATING, args.length == 1 ? null : String.join(" ", Arrays.copyOfRange(args, 1, args.length)));
+            PunishCommand.punish(target, sender, PunishmentTrack.CHEATING, args.length == 1 ? null : String.join(" ", Arrays.copyOfRange(args, 1, args.length)), String.valueOf(target.getAddress()));
 
         api.getSpigotCore().getServer().broadcast(Component.empty()
                 .append(Component.newline())
